@@ -9,27 +9,36 @@ on:
   push:
     branches:
       - master
-
   pull_request:
     branches:
       - master
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Select deployment environment
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
 
 jobs:
-  build:
-    name: Build React Application
-    runs-on: ubuntu-latest
+    development:
+      name: Development Build
+      if: inputs.environment == 'development'
+      runs-on: ubuntu-latest
+      environment: development
+      steps:
+        - name: Checkout source code
+          uses: actions/checkout@v6
 
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@v6
+        - name: Setup Node.js
+          uses: actions/setup-node@v7
+          with:
+            node-version: 22
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
+        - name: Install dependencies
+          run: npm install
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build React application
-        run: npm run build
+        - name: Build React application
+          run: npm run build
