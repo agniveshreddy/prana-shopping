@@ -25,7 +25,7 @@ on:
 jobs:
     development:
       name: Development Build
-      if: inputs.environment == 'development'
+      if: github.event_name != 'workflow_dispatch' || inputs.environment == 'development'
       runs-on: ubuntu-latest
       environment: development
       steps:
