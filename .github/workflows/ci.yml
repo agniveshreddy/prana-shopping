@@ -1,10 +1,6 @@
 
 name: React CI Pipeline
 
-env:
-  APP_NAME: prana-shopping-app
-  NODE_ENV: development
-
 on:
   push:
     branches:
@@ -24,7 +20,7 @@ on:
 
 jobs:
     development:
-      name: Development Build
+      name: prana-shopping-app
       if: github.event_name != 'workflow_dispatch' || inputs.environment == 'development'
       runs-on: ubuntu-latest
       environment: development
@@ -36,9 +32,40 @@ jobs:
           uses: actions/setup-node@v7
           with:
             node-version: 22
+            cache: npm
 
         - name: Install dependencies
-          run: npm install
+          run: npm ci
+
+        - name: Run lint
+          run: npm run lint
+
+        - name: Run tests
+          run: npm test
 
         - name: Build React application
           run: npm run build
+
+        - name: Upload GitHub Pages artifact
+          uses: actions/upload-pages-artifact@v3
+          with:
+            path: ./dist
+    
+    deploy:
+      name: Deploy to GitHub Pages
+      needs: development
+      if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.environment == 'development')
+      runs-on: ubuntu-latest
+
+      permissions:
+        pages: write
+        id-token: write
+
+      environment:
+        name: github-pages
+        url: ${{ steps.deployment.outputs.page_url }}
+
+      steps:
+        - name: Deploy to GitHub Pages
+          id: deployment
+          uses: actions/deploy-pages@v4
