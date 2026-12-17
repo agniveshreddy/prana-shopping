@@ -5,7 +5,10 @@ on:
     branches:
       - dev
   workflow_dispatch:
-    
+    inputs:
+      branch:
+        description: 'Branch to deploy'
+        default: 'dev'
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
